@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scuderia Oficina — Relatório · Fev–Mai 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0e0e0e; --surface: #161616; --surface2: #1e1e1e; --border: #2a2a2a;
+    --yellow: #c8d400; --yellow-dim: rgba(200,212,0,0.10); --text: #f0f0f0; --muted: #777;
+    --green: #4ade80; --green-dim: rgba(74,222,128,0.12);
+    --red: #f87171; --red-dim: rgba(248,113,113,0.12);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { background: var(--bg); }
+  body { background: var(--bg); color: var(--text); font-family: 'Poppins', sans-serif; max-width: 480px; margin: 0 auto; padding-bottom: 40px; }
+  @media (min-width: 768px) {
+    body { max-width: 720px; }
+    .header { padding: 36px 40px 32px; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .section { padding: 28px 36px; }
+    .hero-metric { padding: 32px; }
+    .hero-metric-val { font-size: 80px; }
+    .pills-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .pill-val { font-size: 24px; }
+    .comp-visual { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .chart-canvas { height: 240px !important; }
+    .criativos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .insights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .footer { padding: 24px 36px; }
+  }
+  @media (min-width: 1024px) {
+    body { max-width: 1020px; }
+    .header { padding: 48px 56px 44px; }
+    .section { padding: 36px 56px; }
+    .hero-metric { padding: 44px; }
+    .hero-metric-val { font-size: 108px; }
+    .pills-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .pill { padding: 20px; }
+    .pill-val { font-size: 30px; }
+    .comp-visual { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .criativos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .insights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .chart-canvas { height: 300px !important; }
+    .footer { padding: 32px 56px; }
+  }
+  .header { background: var(--surface); padding: 28px 24px 24px; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+  .header::before { content: ''; position: absolute; top: -80px; right: -80px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(200,212,0,0.08) 0%, transparent 70%); }
+  .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .logo-mark { width: 36px; height: 36px; background: var(--yellow); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #0e0e0e; }
+  .report-tag { background: var(--yellow-dim); border: 1px solid rgba(200,212,0,0.2); border-radius: 20px; padding: 4px 12px; font-size: 10px; color: var(--yellow); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+  .client-name { font-size: 32px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; margin-bottom: 4px; }
+  .client-name span { color: var(--yellow); }
+  .period { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .section { padding: 24px; border-bottom: 1px solid var(--border); }
+  .section-label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .hero-metric { background: var(--yellow); border-radius: 20px; padding: 28px 24px; text-align: center; margin-bottom: 16px; position: relative; overflow: hidden; }
+  .hero-metric::before { content: ''; position: absolute; top: -40px; right: -40px; width: 120px; height: 120px; background: rgba(0,0,0,0.06); border-radius: 50%; }
+  .hero-metric-emoji { font-size: 32px; margin-bottom: 8px; }
+  .hero-metric-val { font-size: 64px; font-weight: 900; color: #0e0e0e; line-height: 1; letter-spacing: -3px; margin-bottom: 4px; }
+  .hero-metric-label { font-size: 14px; font-weight: 600; color: rgba(0,0,0,0.6); }
+  .hero-metric-delta { display: inline-block; background: rgba(0,0,0,0.1); border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 700; color: #0e0e0e; margin-top: 8px; }
+  .pills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pill { background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; padding: 16px; text-align: center; }
+  .pill-emoji { font-size: 22px; margin-bottom: 6px; }
+  .pill-val { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 2px; }
+  .pill-label { font-size: 13px; color: #aaa; font-weight: 500; line-height: 1.3; }
+  .pill-delta { font-size: 12px; font-weight: 700; margin-top: 4px; }
+  .up { color: var(--green); } .down { color: var(--red); } .neutral { color: var(--yellow); }
+  .comp-visual { display: flex; flex-direction: column; gap: 16px; }
+  .comp-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .comp-metric-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  .comp-delta-badge { font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 20px; }
+  .comp-bars { display: flex; flex-direction: column; gap: 6px; }
+  .comp-bar-row { display: flex; align-items: center; gap: 10px; }
+  .comp-bar-month { font-size: 11px; color: #aaa; width: 110px; font-weight: 600; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .comp-bar-track { flex: 1; height: 10px; background: var(--surface2); border-radius: 5px; overflow: hidden; }
+  .comp-bar-fill { height: 100%; border-radius: 5px; }
+  .bar-prev { background: var(--border); } .bar-cur { background: var(--yellow); box-shadow: 0 0 8px rgba(200,212,0,0.3); }
+  .comp-bar-num { font-size: 11px; font-weight: 700; width: 64px; text-align: right; flex-shrink: 0; }
+  .criativos-grid { display: flex; flex-direction: column; gap: 12px; }
+  .insights-grid { display: flex; flex-direction: column; gap: 12px; }
+  .criativo { background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .criativo.winner { background: var(--yellow); border-color: var(--yellow); }
+  .criativo.winner .criativo-name { color: #0e0e0e; }
+  .criativo.winner .criativo-metric-label { color: rgba(0,0,0,0.55); }
+  .criativo.winner .criativo-metric-val { color: #0e0e0e; }
+  .criativo.winner .criativo-rank { color: #0e0e0e; background: rgba(0,0,0,0.15); border-radius: 20px; padding: 3px 10px; font-size: 11px; }
+  .criativo-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .criativo-rank { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .winner-crown { font-size: 22px; }
+  .criativo-name { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 14px; }
+  .criativo-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .criativo-metric { text-align: center; background: rgba(0,0,0,0.1); border-radius: 10px; padding: 8px 4px; }
+  .criativo.winner .criativo-metric { background: rgba(0,0,0,0.08); }
+  .criativo-metric-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; font-weight: 600; }
+  .criativo-metric-val { font-size: 14px; font-weight: 800; }
+  .chart-wrap { background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+  .chart-title { font-size: 13px; font-weight: 600; margin-bottom: 16px; color: var(--text); }
+  .chart-canvas { height: 180px; position: relative; }
+  .insight { background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; gap: 14px; align-items: flex-start; }
+  .insight-icon { font-size: 24px; flex-shrink: 0; }
+  .insight-content { flex: 1; }
+  .insight-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .insight-text { font-size: 13px; color: #bbb; line-height: 1.6; }
+  .footer { padding: 24px; display: flex; justify-content: space-between; align-items: center; }
+  .footer-brand { display: flex; align-items: center; gap: 10px; }
+  .footer-name { font-size: 14px; font-weight: 800; color: var(--yellow); }
+  .footer-sub { font-size: 10px; color: var(--muted); }
+  .footer-period { font-size: 11px; color: var(--muted); text-align: right; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top"><div class="logo-mark">Me.</div><div class="report-tag">Relatório de Período</div></div>
+  <div class="client-name">Scuderia <span>Oficina</span></div>
+  <div class="period">Fevereiro a Maio 2026 · 01/02 — 31/05</div>
+</div>
+
+<!-- RESULTADO DO PERÍODO -->
+<div class="section">
+  <div class="section-label">Resultado do período</div>
+  <div class="hero-metric">
+    <div class="hero-metric-emoji">💬</div>
+    <div class="hero-metric-val">22</div>
+    <div class="hero-metric-label">Pessoas entraram em contato</div>
+    <div class="hero-metric-delta">📅 Primeiros 4 meses de anúncios</div>
+  </div>
+  <div class="pills-grid">
+    <div class="pill">
+      <div class="pill-emoji">👁️</div>
+      <div class="pill-val">32.682</div>
+      <div class="pill-label">Pessoas viram seu conteúdo</div>
+      <div class="pill-delta neutral">Alcance do período</div>
+    </div>
+    <div class="pill">
+      <div class="pill-emoji">💰</div>
+      <div class="pill-val">R$ 19,97</div>
+      <div class="pill-label">Custo por contato</div>
+      <div class="pill-delta neutral">Média do período</div>
+    </div>
+    <div class="pill">
+      <div class="pill-emoji">📱</div>
+      <div class="pill-val">92.707</div>
+      <div class="pill-label">Vezes que apareceu</div>
+      <div class="pill-delta neutral">Total de impressões</div>
+    </div>
+    <div class="pill">
+      <div class="pill-emoji">💸</div>
+      <div class="pill-val">R$ 439</div>
+      <div class="pill-label">Total investido</div>
+      <div class="pill-delta neutral">Fev a Mai 2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTEXTO -->
+<div class="section">
+  <div class="section-label">O que aconteceu no período</div>
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:20px">
+    <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px">📋 Três tipos de anúncio rodaram no período</div>
+    <div style="font-size:13px;color:#bbb;line-height:1.8">
+      <strong style="color:var(--yellow)">① Apresentação da oficina</strong> — mostrar a Scuderia para quem ainda não a conhecia. 32.682 pessoas viram os anúncios por R$ 54,88 no total.<br><br>
+      <strong style="color:var(--text)">② Higienização de Ar (link)</strong> — 897 cliques gerados a R$ 0,15 por clique. Alto volume de pessoas que clicaram para saber mais.<br><br>
+      <strong style="color:#aaa">③ Higienização de Ar (contato direto)</strong> — 22 pessoas mandaram mensagem diretamente. Esse foi o anúncio com foco em gerar contato via WhatsApp.
+    </div>
+  </div>
+</div>
+
+<!-- DESEMPENHO GERAL -->
+<div class="section">
+  <div class="section-label">Desempenho geral</div>
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px">
+    <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px">Contatos · Pessoas alcançadas · Cliques</div>
+    <div style="display:flex;gap:16px;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:6px"><div style="width:24px;height:3px;background:#a78bfa;border-radius:2px"></div><span style="font-size:12px;color:#a78bfa;font-weight:600">Apresentação</span></div>
+      <div style="display:flex;align-items:center;gap:6px"><div style="width:24px;height:3px;background:var(--yellow);border-radius:2px"></div><span style="font-size:12px;color:var(--yellow);font-weight:600">Higienização</span></div>
+    </div>
+    <div class="chart-canvas"><canvas id="chartGeral"></canvas></div>
+    <div style="background:var(--yellow-dim);border:1px solid rgba(200,212,0,0.2);border-radius:12px;padding:14px;margin-top:16px">
+      <div style="font-size:14px;font-weight:700;color:var(--yellow);margin-bottom:6px">📊 Primeiro período — base construída</div>
+      <div style="font-size:13px;color:#ddd;line-height:1.7">Mais de 32 mil pessoas viram os anúncios da Scuderia nesses 4 meses. Com essa base formada, os próximos meses tendem a trazer resultados melhores — o perfil já está ganhando reconhecimento na região.</div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPARATIVO -->
+<div class="section">
+  <div class="section-label">Resultado por anúncio</div>
+  <div class="comp-visual">
+    <div class="comp-item">
+      <div class="comp-header"><div class="comp-metric-name">💬 Contatos gerados</div><div class="comp-delta-badge" style="background:var(--yellow-dim);color:var(--yellow)">22 total</div></div>
+      <div class="comp-bars">
+        <div class="comp-bar-row"><div class="comp-bar-month">Higieniz. Corte</div><div class="comp-bar-track"><div class="comp-bar-fill bar-cur" style="width:100%"></div></div><div class="comp-bar-num" style="color:var(--yellow)">9 contatos</div></div>
+        <div class="comp-bar-row"><div class="comp-bar-month">Higieniz. Original</div><div class="comp-bar-track"><div class="comp-bar-fill bar-prev" style="width:22%"></div></div><div class="comp-bar-num" style="color:var(--muted)">2 contatos</div></div>
+      </div>
+    </div>
+    <div class="comp-item">
+      <div class="comp-header"><div class="comp-metric-name">💰 Custo por contato</div><div class="comp-delta-badge" style="background:var(--yellow-dim);color:var(--yellow)">por anúncio</div></div>
+      <div class="comp-bars">
+        <div class="comp-bar-row"><div class="comp-bar-month">Higieniz. Original</div><div class="comp-bar-track"><div class="comp-bar-fill bar-cur" style="width:62%"></div></div><div class="comp-bar-num" style="color:var(--yellow)">R$ 15,02</div></div>
+        <div class="comp-bar-row"><div class="comp-bar-month">Higieniz. Corte</div><div class="comp-bar-track"><div class="comp-bar-fill bar-prev" style="width:100%"></div></div><div class="comp-bar-num" style="color:var(--muted)">R$ 24,06</div></div>
+      </div>
+    </div>
+    <div class="comp-item">
+      <div class="comp-header"><div class="comp-metric-name">👁️ Pessoas alcançadas por anúncio</div><div class="comp-delta-badge" style="background:var(--yellow-dim);color:var(--yellow)">únicas</div></div>
+      <div class="comp-bars">
+        <div class="comp-bar-row"><div class="comp-bar-month">Você Conhece?</div><div class="comp-bar-track"><div class="comp-bar-fill bar-cur" style="width:100%"></div></div><div class="comp-bar-num" style="color:var(--yellow)">25.191</div></div>
+        <div class="comp-bar-row"><div class="comp-bar-month">Depoimento</div><div class="comp-bar-track"><div class="comp-bar-fill bar-prev" style="width:40%"></div></div><div class="comp-bar-num" style="color:var(--muted)">10.187</div></div>
+        <div class="comp-bar-row"><div class="comp-bar-month">Medo de Enganado</div><div class="comp-bar-track"><div class="comp-bar-fill bar-prev" style="width:14%"></div></div><div class="comp-bar-num" style="color:var(--muted)">3.479</div></div>
+      </div>
+    </div>
+    <div class="comp-item">
+      <div class="comp-header"><div class="comp-metric-name">💸 Quanto foi investido</div><div class="comp-delta-badge" style="background:var(--yellow-dim);color:var(--yellow)">R$ 439 total</div></div>
+      <div class="comp-bars">
+        <div class="comp-bar-row"><div class="comp-bar-month">Contato direto</div><div class="comp-bar-track"><div class="comp-bar-fill bar-cur" style="width:100%"></div></div><div class="comp-bar-num" style="color:var(--yellow)">R$ 246,53</div></div>
+        <div class="comp-bar-row"><div class="comp-bar-month">Link p/ site</div><div class="comp-bar-track"><div class="comp-bar-fill bar-prev" style="width:56%"></div></div><div class="comp-bar-num" style="color:var(--muted)">R$ 137,83</div></div>
+        <div class="comp-bar-row"><div class="comp-bar-month">Apresentação</div><div class="comp-bar-track"><div class="comp-bar-fill bar-prev" style="width:22%"></div></div><div class="comp-bar-num" style="color:var(--muted)">R$ 54,88</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CRIATIVOS -->
+<div class="section">
+  <div class="section-label">Vídeos que mais trouxeram contatos</div>
+  <div class="criativos-grid">
+    <div class="criativo winner">
+      <div class="criativo-top"><div class="criativo-rank">🏆 Melhor do período</div><div class="winner-crown">👑</div></div>
+      <div class="criativo-name">Higienização de Ar — Corte</div>
+      <div class="criativo-pills">
+        <div class="criativo-metric"><div class="criativo-metric-label">Contatos</div><div class="criativo-metric-val">9</div></div>
+        <div class="criativo-metric"><div class="criativo-metric-label">Pessoas viram</div><div class="criativo-metric-val">8.716</div></div>
+        <div class="criativo-metric"><div class="criativo-metric-label">Por contato</div><div class="criativo-metric-val">R$ 24,06</div></div>
+      </div>
+      <div style="margin-top:12px;background:rgba(0,0,0,0.12);border-radius:10px;padding:10px 12px;font-size:12px;color:rgba(0,0,0,0.7);line-height:1.5">
+        Gerou <strong>9 de 11 contatos</strong> da campanha principal — 82% do resultado. Vídeo curto funcionou melhor que o original.
+      </div>
+    </div>
+    <div class="criativo">
+      <div class="criativo-top"><div class="criativo-rank">2º lugar</div></div>
+      <div class="criativo-name">Higienização de Ar — Original</div>
+      <div class="criativo-pills">
+        <div class="criativo-metric"><div class="criativo-metric-label">Contatos</div><div class="criativo-metric-val">2</div></div>
+        <div class="criativo-metric"><div class="criativo-metric-label">Pessoas viram</div><div class="criativo-metric-val">1.242</div></div>
+        <div class="criativo-metric"><div class="criativo-metric-label">Por contato</div><div class="criativo-metric-val">R$ 15,02</div></div>
+      </div>
+      <div style="margin-top:10px;background:var(--yellow-dim);border:1px solid rgba(200,212,0,0.2);border-radius:10px;padding:10px 12px;font-size:12px;color:#bbb;line-height:1.5">
+        Custo por contato mais baixo entre os dois, mas ficou com menos verba e alcançou menos pessoas. <strong style="color:var(--yellow)">Tem potencial para escalar.</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anúncios de apresentação -->
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:12px;display:flex;gap:12px;align-items:flex-start">
+    <div style="font-size:20px">📣</div>
+    <div>
+      <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px">Anúncios de apresentação da oficina</div>
+      <div style="font-size:13px;color:#bbb;line-height:1.5">Não geraram contato direto — o objetivo era mostrar a Scuderia para quem ainda não conhecia. O vídeo "Você Conhece a Scuderia?" foi o mais visto, chegando a 25.191 pessoas.</div>
+    </div>
+  </div>
+</div>
+
+<!-- INSTAGRAM -->
+<div class="section">
+  <div class="section-label">Instagram</div>
+
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:16px;text-align:center">
+    <div style="font-size:12px;color:var(--yellow);font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:2px">Total de seguidores</div>
+    <div style="font-size:56px;font-weight:900;letter-spacing:-2px;line-height:1;color:var(--text)">1.052</div>
+    <div style="margin-top:12px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+      <div style="background:var(--green-dim);border:1px solid rgba(74,222,128,0.3);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--green)">+9,9% em 90 dias</div>
+      <div style="background:var(--green-dim);border:1px solid rgba(74,222,128,0.3);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--green)">+95 novos seguidores</div>
+    </div>
+  </div>
+
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px">
+    <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:16px">Visualizações por tipo de conteúdo</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-radius:10px;padding:12px 14px">
+        <div style="font-size:14px;font-weight:700;color:var(--text)">🎬 Reels</div>
+        <div style="font-size:18px;font-weight:900;color:var(--yellow)">13 mil</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-radius:10px;padding:12px 14px">
+        <div style="font-size:14px;font-weight:700;color:var(--text)">📖 Stories</div>
+        <div style="font-size:18px;font-weight:900;color:#ccc">3,3 mil</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-radius:10px;padding:12px 14px">
+        <div style="font-size:14px;font-weight:700;color:var(--text)">🖼️ Posts</div>
+        <div style="font-size:18px;font-weight:900;color:#ccc">2,9 mil</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px">
+    <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:16px">Atividade do perfil</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="background:var(--bg);border-radius:12px;padding:14px;text-align:center;border:1px solid rgba(200,212,0,0.2)">
+        <div style="font-size:11px;color:var(--yellow);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Visitas ao perfil</div>
+        <div style="font-size:32px;font-weight:900;color:var(--yellow)">602</div>
+      </div>
+      <div style="background:var(--bg);border-radius:12px;padding:14px;text-align:center;border:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Toques no link</div>
+        <div style="font-size:32px;font-weight:900;color:#aaa">22</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px">
+    <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:16px">Publicações mais vistas</div>
+    <div style="display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)">
+        <div style="font-size:13px;font-weight:600;color:var(--text)">Confiança não se compra...</div>
+        <div style="font-size:14px;font-weight:800;color:var(--yellow)">1,8 mil views</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)">
+        <div style="font-size:13px;font-weight:600;color:var(--text)">Por trás de cada carro entregue...</div>
+        <div style="font-size:14px;font-weight:800;color:#ccc">1,6 mil views</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0">
+        <div style="font-size:13px;font-weight:600;color:var(--text)">Oficina de confiança em Salto...</div>
+        <div style="font-size:14px;font-weight:800;color:#ccc">1,3 mil views</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:20px">
+    <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:16px">Quem acompanha o perfil</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div style="background:var(--bg);border-radius:12px;padding:14px;text-align:center;border:1px solid rgba(200,212,0,0.2)">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:600">Homens</div>
+        <div style="font-size:32px;font-weight:900;color:var(--yellow)">62,6%</div>
+      </div>
+      <div style="background:var(--bg);border-radius:12px;padding:14px;text-align:center;border:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:600">Mulheres</div>
+        <div style="font-size:32px;font-weight:900;color:#aaa">37,4%</div>
+      </div>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Faixa etária predominante</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:var(--text)">35–44 anos</span><span style="font-size:13px;font-weight:800;color:var(--yellow)">37,7%</span></div><div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden"><div style="height:100%;width:100%;background:var(--yellow);border-radius:4px"></div></div></div>
+      <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:#ccc">45–54 anos</span><span style="font-size:13px;font-weight:700;color:#ccc">31,4%</span></div><div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden"><div style="height:100%;width:83%;background:#555;border-radius:4px"></div></div></div>
+      <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:#ccc">25–34 anos</span><span style="font-size:13px;font-weight:700;color:#ccc">19,7%</span></div><div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden"><div style="height:100%;width:52%;background:#555;border-radius:4px"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- INSIGHTS -->
+<div class="section">
+  <div class="section-label">O que aprendemos com o período</div>
+  <div class="insights-grid">
+    <div class="insight"><div class="insight-icon">✂️</div><div class="insight-content"><div class="insight-title">Vídeo curto trouxe mais resultado</div><div class="insight-text">O corte do vídeo de higienização gerou 9 contatos — 4,5x mais que a versão original. Vídeo curto e direto funciona melhor para gerar mensagem.</div></div></div>
+    <div class="insight"><div class="insight-icon">🎯</div><div class="insight-content"><div class="insight-title">O perfil do cliente está claro</div><div class="insight-text">62,6% dos seguidores são homens entre 35 e 54 anos. Exatamente o perfil de quem decide levar o carro para manutenção. Os anúncios estão chegando para as pessoas certas.</div></div></div>
+    <div class="insight"><div class="insight-icon">📣</div><div class="insight-content"><div class="insight-title">Mais de 32 mil pessoas conheceram a Scuderia</div><div class="insight-text">Os anúncios de apresentação alcançaram 32.682 pessoas na região por apenas R$ 54,88. Muita gente que ainda não conhecia a oficina agora já ouviu falar dela.</div></div></div>
+    <div class="insight"><div class="insight-icon">📈</div><div class="insight-content"><div class="insight-title">Instagram crescendo de forma consistente</div><div class="insight-text">+95 seguidores em 90 dias (+9,9%). O vídeo "Confiança não se compra" foi o mais visto com 1,8 mil visualizações — conteúdo que mostra o trabalho e gera confiança performa melhor.</div></div></div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="footer-brand"><div class="logo-mark">Me.</div><div><div class="footer-name">me produz.</div><div class="footer-sub">Produtora de Vídeos com Estratégia</div></div></div>
+  <div class="footer-period">Fev–Mai 2026<br>01/02 — 31/05</div>
+</div>
+
+<script>
+const ctxGeral = document.getElementById('chartGeral').getContext('2d');
+new Chart(ctxGeral, {
+  type: 'line',
+  data: {
+    labels: ['Contatos', 'Pessoas alcançadas (÷100)', 'Cliques'],
+    datasets: [
+      { label: 'Apresentação', data: [0, 327, 0], borderColor: '#a78bfa', backgroundColor: 'rgba(167,139,250,0.08)', borderWidth: 3, pointBackgroundColor: '#a78bfa', pointRadius: 6, tension: 0.4, fill: true },
+      { label: 'Higienização', data: [22, 90, 897], borderColor: '#c8d400', backgroundColor: 'rgba(200,212,0,0.08)', borderWidth: 3, pointBackgroundColor: '#c8d400', pointRadius: 6, tension: 0.4, fill: true }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1e1e1e', titleColor: '#fff', bodyColor: '#f0f0f0', borderColor: '#2a2a2a', borderWidth: 1, callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + ctx.raw } } }, scales: { x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#666', font: { family: 'Poppins', size: 10, weight: '600' } } }, y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#666', font: { family: 'Poppins', size: 10 } } } } }
+});
+</script>
+</body>
+</html>
